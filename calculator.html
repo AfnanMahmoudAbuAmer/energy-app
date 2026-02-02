@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>حساب التوفير</title>
+    <style>
+        body{
+            font-family: Arial;
+            background:#eef4ff;
+            direction: rtl;
+            text-align: center;
+            padding-top: 30px;
+        }
+        input, select, button{
+            padding:12px;
+            margin:8px;
+            width:280px;
+            border-radius:8px;
+            border:1px solid #ccc;
+        }
+        button{
+            background:#2c7be5;
+            color:white;
+            border:none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h2 id="welcome">أهلاً بك</h2>
+
+<form action="save.html" method="GET">
+    <input type="hidden" name="school" id="hidden_school">
+    <input type="hidden" name="class" id="hidden_class">
+    <input type="hidden" name="student" id="hidden_student">
+
+    <!-- اختيار المكان -->
+    <select name="area" id="areaSelect" required onchange="checkOther()">
+        <option value="">اختر المكان</option>
+        <option value="ممر الطابق الأول">ممر الطابق الأول</option>
+        <option value="ممر الطابق الثاني">ممر الطابق الثاني</option>
+        <option value="المدخل">المدخل</option>
+        <option value="المختبر">المختبر</option>
+        <option value="other">أخرى</option>
+    </select><br>
+
+    <!-- يظهر فقط عند اختيار (أخرى) -->
+    <input type="text"
+           id="otherArea"
+           placeholder="اكتب اسم المكان"
+           style="display:none;"
+           oninput="syncOtherArea()"><br>
+
+    <input type="number" min="0" name="old_hours"
+           placeholder="ساعات الإضاءة قبل تطبيق الحساسات" required><br>
+
+    <input type="number" min="0" name="new_hours"
+           placeholder="ساعات الإضاءة بعد تطبيق الحساسات" required><br>
+
+    <button type="submit">احسب واحفظ النتيجة</button>
+</form>
+
+<script>
+    // جلب بيانات الطالب من الرابط
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get('student');
+
+    document.getElementById('welcome').innerText =
+        "أهلاً بك يا " + (name ? name : "طالبنا المبدع");
+
+    document.getElementById('hidden_school').value = params.get('school');
+    document.getElementById('hidden_class').value = params.get('class');
+    document.getElementById('hidden_student').value = params.get('student');
+
+    // إظهار / إخفاء حقل (أخرى)
+    function checkOther() {
+        const select = document.getElementById('areaSelect');
+        const otherInput = document.getElementById('otherArea');
+
+        if (select.value === 'other') {
+            otherInput.style.display = 'block';
+            otherInput.required = true;
+        } else {
+            otherInput.style.display = 'none';
+            otherInput.required = false;
+            otherInput.value = '';
+        }
+    }
+
+    // إرسال اسم المكان المكتوب بدل كلمة other
+    function syncOtherArea() {
+        const select = document.getElementById('areaSelect');
+        const otherInput = document.getElementById('otherArea');
+        select.value = otherInput.value;
+    }
+</script>
+
+</body>
+</html>

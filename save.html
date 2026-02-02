@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تم الحفظ</title>
+    <style>
+        body{ font-family: Arial; direction: rtl; text-align: center; background:#f4f6f8; padding-top: 50px; }
+        .box{ background:white; padding:30px; margin:auto; width:350px; border-radius:15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .res { font-size: 20px; font-weight: bold; margin: 20px 0; }
+        a { display:block; margin-top:20px; text-decoration:none; color:#2c7be5; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div id="status_icon" style="font-size: 50px;"></div>
+        <div id="result_msg" class="res">جاري الحساب...</div>
+        <p id="details"></p>
+        
+        <a id="back_link" href="#">➕ إضافة مكان آخر لهذا الطالب</a>
+        <a href="index.html" style="color: #666; font-size: 13px;">خروج (تسجيل طالب جديد)</a><br>
+          <a href="dashboard.html" style="color: #666; font-size: 13px;">📊 سجل نتائج ترشيد الطاقة</a>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const oldH = parseInt(params.get('old_hours'));
+        const newH = parseInt(params.get('new_hours'));
+        const student = params.get('student');
+        const saving = oldH - newH;
+
+        const msg = document.getElementById('result_msg');
+        const icon = document.getElementById('status_icon');
+
+        if(saving > 0) {
+            icon.innerText = "✅";
+            msg.innerHTML = `تم توفير <span style="color:green">${saving}</span> ساعة`;
+        } else if(saving < 0) {
+            icon.innerText = "❌";
+            msg.innerHTML = `زيادة استهلاك <span style="color:red">${Math.abs(saving)}</span> ساعة`;
+        } else {
+            icon.innerText = "⚖️";
+            msg.innerText = "لا يوجد تغيير في الاستهلاك";
+        }
+
+        document.getElementById('details').innerText = `المكان: ${params.get('area')} | الطالب: ${student}`;
+
+        // رابط العودة مع الحفاظ على بيانات الطالب
+        const school = params.get('school');
+        const className = params.get('class');
+        document.getElementById('back_link').href = `calculator.html?school=${school}&class=${className}&student=${student}`;
+
+        // حفظ في ذاكرة المتصفح (اختياري)
+        let records = JSON.parse(localStorage.getItem('energy_data') || "[]");
+        records.push({ student, saving, date: new Date().toLocaleDateString() });
+        localStorage.setItem('energy_data', JSON.stringify(records));
+    </script>
+</body>
+</html>
